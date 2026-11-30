@@ -1,8 +1,8 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "c95886ad51349ed24c640a3b0df4569576dfd1365c707fcb010e9efffee7e870",
-  "sourceCommit": "3f6b889682aa1e37342ed2029ccbd5b3d867aed2",
+  "sha256": "bd682d2473874e98bf4b99c75e1407b5f00c4686c7d1e3a224a877233d0c76db",
+  "sourceCommit": "ed43285fb0811a67b375da845a168e249460ebd4",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
