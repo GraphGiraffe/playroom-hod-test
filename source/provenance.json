@@ -1,6 +1,12 @@
 {
-  "version": "0.21.1",
-  "artifact": "current-input.zip",
-  "sha256": "da540b4b75c66f488ff07f719b3ae72eb63984850a54480b97e815fec55c4ce3",
-  "sourceCommit": "7cb953d2408dbb2347fd117896f147c80429f75e"
+  "version": "0.22.0",
+  "artifact": "app-input.zip",
+  "sha256": "0e00adb186001d2858052061f9ab24e9cea9bdc213f609a259d28791695883b0",
+  "sourceCommit": "c6cbc350870c00c4624b9a340c15330c93320854",
+  "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
+  "collection": "0.10.0",
+  "catalogFile": "catalog-022",
+  "protectedModules": true,
+  "resetDeviceEpoch": "0.22.0",
+  "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559"
 }
