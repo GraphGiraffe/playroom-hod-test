@@ -88,7 +88,13 @@ async function ready(page){
   await page.getByText(/Закройте другие окна ХОД/).first().waitFor();
   assert.equal(await page.evaluate(()=>PlayroomAppBridge.saveLibrary.list().length),1);
   await other.close();
-  await page.waitForFunction(()=>PlayroomPWA.isOnlyAppWindow(),null,{timeout:10000});
+  // WebKit can retain a just-closed window in the worker's client list.
+  let singleWindow=await page.evaluate(()=>PlayroomPWA.isOnlyAppWindow());
+  for(let attempt=0;!singleWindow&&attempt<10;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,500));
+   singleWindow=await page.evaluate(()=>PlayroomPWA.isOnlyAppWindow());
+  }
+  assert(singleWindow,'The closed window left the worker client list');
   await page.evaluate(()=>{window.resetMessages=[];new MutationObserver(()=>{const message=document.querySelector('#toast.show')?.textContent;if(message&&!resetMessages.includes(message))resetMessages.push(message);}).observe(document.body,{subtree:true,childList:true});});
   await reset.click();await page.locator('[data-confirm-accept]').click();
   try{
