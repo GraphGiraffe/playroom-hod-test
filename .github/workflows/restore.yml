@@ -53,6 +53,7 @@ jobs:
               assert all(not pathlib.PurePosixPath(m.name).is_absolute() and '..' not in pathlib.PurePosixPath(m.name).parts for m in members), 'Unsafe artifact path'
               bundle.extractall(output, filter='data')
           assert all((output / name).is_file() for name in ['index.html', 'sw.js', 'manifest.webmanifest']), 'Incomplete site'
+          assert b'staticrypt-password' not in (output / 'index.html').read_bytes() and not (output / 'protected').exists(), 'Restore requires a public app build'
           files = [p for p in output.rglob('*') if p.is_file()]
           print('Verified prior site:', len(files), 'files;', sum(p.stat().st_size for p in files), 'bytes')
           PY
