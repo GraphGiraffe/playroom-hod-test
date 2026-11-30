@@ -9,9 +9,9 @@ Approved license selection for this source revision, 2026-10-27.
 | Mage Brawl / Стихийная потасовка code included from its component | [PolyForm Strict 1.0.0](LICENSES/PolyForm-Strict-1.0.0.txt) | Separate component license; not covered by the default software license. |
 | Mage Brawl original artwork, audio, game text and print materials | [CC BY-NC-ND 4.0](LICENSES/CC-BY-NC-ND-4.0.txt) | Separate component license; not covered by the ordinary asset ShareAlike grant. |
 
-### Encrypted source and generated site
+### Published application and games
 
-The repository default covers original site/deployment code. `source/app.enc` is an encrypted mixed-component input; encryption does not change the licenses of its underlying app, packs, assets or dependencies. Catalog pack files and generated Pages output retain upstream component licenses. Do not describe the encrypted bundle as wholly PolyForm Noncommercial or wholly CC-licensed.
+The application archive and the Pages output retain all component licenses. The [game collection notice](public/api/packs/LICENSING.md) accompanies catalog downloads and identifies the separate conditions for Mage Brawl.
 
 ## Scope and third-party materials
 

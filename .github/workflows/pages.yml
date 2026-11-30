@@ -1,4 +1,4 @@
-name: Publish encrypted PlayRoom
+name: Publish PlayRoom
 on:
   workflow_dispatch:
 permissions:
@@ -20,16 +20,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Encrypt source with site password
+      - name: Build the public PWA
         run: python3 scripts/build.py
-        env:
-          PAGES_SMOKE_PASSWORD: ${{ secrets.PAGES_SMOKE_PASSWORD }}
-          SOURCE_BUNDLE_KEY: ${{ secrets.SOURCE_BUNDLE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

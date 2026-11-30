@@ -1,12 +1,11 @@
 {
   "version": "0.22.0",
-  "artifact": "app-input.zip",
+  "artifact": "app.zip",
   "sha256": "173f5ace971969e5fea20f98655ba055a73fee7f0138aa405a2688bdb6c5d7f1",
   "sourceCommit": "ee22fdd5b3724a1f355cfd11f30647afc07b9240",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
-  "protectedModules": true,
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559"
 }
