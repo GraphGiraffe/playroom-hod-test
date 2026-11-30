@@ -5,7 +5,7 @@ os.chdir(root)
 password = os.environ.get('PAGES_SMOKE_PASSWORD', '')
 assert password and os.environ.get('SOURCE_BUNDLE_KEY'), 'Missing build secret'
 meta = json.loads((root/'source/provenance.json').read_text())
-protected_modules = meta.get('preview') is True and meta.get('protectedModules') is True
+protected_modules = meta.get('protectedModules') is True
 app_title = 'ХОД Preview' if meta.get('preview') is True else 'ХОД'
 site = root/'site'
 if site.exists(): shutil.rmtree(site)
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as td:
                 if re.fullmatch(r'(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:js|css|wasm)',name):
                     assert name in allowed and name != 'sw.js', name
                     entries.add(name)
-            assert entries, 'The preview source must be a split PWA build'
+            assert entries, 'The protected module source must be a split PWA build'
             modules,module_key=seal_modules(entries,z,pathlib.Path(td))
 
     if meta.get('preview') is True and meta.get('previewBranding') is True:
@@ -89,7 +89,10 @@ with tempfile.TemporaryDirectory() as td:
     catalog_file = meta.get('catalogFile', 'catalog')
     if not isinstance(catalog_file, str) or not re.fullmatch(r'catalog(?:-[a-z0-9]+)*', catalog_file):
         raise ValueError('Invalid deployment catalog file')
-    deployment='<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,catalogFile:'+json.dumps(catalog_file)+'};</script>'
+    reset_epoch=meta.get('resetDeviceEpoch')
+    if reset_epoch is not None and (not isinstance(reset_epoch,str) or not re.fullmatch(r'\d+\.\d+\.\d+',reset_epoch)):
+        raise ValueError('Invalid device reset epoch')
+    deployment='<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,catalogFile:'+json.dumps(catalog_file)+',resetDeviceEpoch:'+json.dumps(reset_epoch)+'};</script>'
     document=document.replace('<head>','<head>'+deployment+'<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">',1)
     plain_hash=hashlib.sha256(document.encode()).hexdigest()
     plain_size=len(document.encode())
@@ -146,5 +149,5 @@ if modules:
     worker+='\nconst PROTECTED_MODULE_KEY_HASH='+json.dumps(hashlib.sha256(module_key).hexdigest())+';'
 worker+='\n'+(root/'scripts/local-shell-worker.js').read_text().replace('__LOCAL_SHELL_HASH__',plain_hash)
 (site/'sw.js').write_text(worker)
-(site/'build-info.json').write_text(json.dumps({'app':meta,'shell':identity,'localShell':{'sha256':plain_hash,'bytes':plain_size},'packs':json.loads((site/'api/packs/catalog').read_text())},ensure_ascii=False))
+(site/'build-info.json').write_text(json.dumps({'app':meta,'shell':identity,'localShell':{'sha256':plain_hash,'bytes':plain_size},'packs':json.loads((site/'api/packs'/catalog_file).read_text())},ensure_ascii=False))
 print('Encrypted PWA ready:',meta['version'],identity)

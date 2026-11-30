@@ -2,6 +2,8 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');const root=path.resolve(__dirname,'..'),site=path.join(root,'site');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+const buildInfo=directory=>JSON.parse(fs.readFileSync(path.join(directory,'build-info.json')));
+const readCatalog=directory=>JSON.parse(fs.readFileSync(path.join(directory,'api/packs',buildInfo(directory).app.catalogFile||'catalog')));
 
 async function openUpdates(page){
  const modal=page.locator('#modal-root>[data-surface-state=active] .updates-modal');
@@ -46,7 +48,7 @@ async function prepareReplacement(page,previous,next,requestedId){
  return {retired,successor:successors[0],saved};
 }
 
-async function verifyReplacement(page,request,url,{retired,successor,saved}){
+async function verifyReplacement(page,request,url,{retired,successor,saved},retiresLegacy=false){
  const catalog=await page.evaluate(()=>PlayroomRemotePacks.refresh());
  assert.deepEqual(catalog.packs.find(item=>item.id===successor.id),successor);
  await page.evaluate(async ({id,version})=>{
@@ -59,8 +61,13 @@ async function verifyReplacement(page,request,url,{retired,successor,saved}){
  },successor);
  await page.locator(`.favorites-section [data-game="${successor.id}"]`).waitFor();
  assert.equal(await page.locator(`.game-grid [data-game="${retired.id}"]`).count(),0);
- const restored=await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('shell-replaced-pack-save').export()));
- assert.equal(restored,saved,'The old match must still open with its exact original game and version');
+ if(retiresLegacy){
+  const legacy=await page.evaluate(()=>PlayroomAppBridge.saveLibrary.list().find(row=>row.id==='shell-replaced-pack-save'));
+  assert.equal(legacy?.missingPack,true,'The incompatible game remains unavailable without executing its legacy code');
+ }else{
+  const restored=await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('shell-replaced-pack-save').export()));
+  assert.equal(restored,saved,'The old match must still open with its exact original game and version');
+ }
  const oldFile=await request.get(new URL('./api/packs/'+retired.url.slice('/api/packs/'.length),url).href);
  assert.equal(oldFile.status(),200);
  assert.equal(digest(await oldFile.body()),retired.sha256);
@@ -111,7 +118,7 @@ async function verifyReplacement(page,request,url,{retired,successor,saved}){
   }
   await page.locator('.game-tile').first().waitFor();
   assert.equal((decryptCounts.get(page)||0),1);
-  const expected=JSON.parse(fs.readFileSync(site+'/api/packs/catalog')).packs;
+  const expected=readCatalog(site).packs;
   const ids=await page.locator('.game-tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.game).sort());assert.deepEqual(ids,expected.map(p=>p.id).sort());
   report.checks.push('Inventory matches catalog');
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
@@ -141,34 +148,77 @@ async function verifyReplacement(page,request,url,{retired,successor,saved}){
    assert.equal((decryptCounts.get(page)||0),0);
    report.checks.push('Same-build worker activation preserves plaintext and remembered key');
    if(process.env.SMOKE_NEXT_SITE){
+    const retiresLegacy=process.env.SMOKE_RETIRES_LEGACY==='1';
     const requestedId=process.env.SMOKE_REPLACED_PACK;
     const nextSite=path.resolve(process.env.SMOKE_NEXT_SITE);
-    const nextCatalog=JSON.parse(fs.readFileSync(nextSite+'/api/packs/catalog')).packs;
+    const nextBuild=buildInfo(nextSite),resetEpoch=nextBuild.app.resetDeviceEpoch;
+    const nextCatalog=readCatalog(nextSite).packs;
     const replacement=requestedId?await prepareReplacement(page,expected,nextCatalog,requestedId):null;
+    if(resetEpoch)await page.evaluate(async()=>{
+     localStorage.setItem('playroom.cloud-auth.v1:https://preserved-auth.fixture.invalid','auth-marker');
+     localStorage.setItem('playroom.pack-display.v1',JSON.stringify({hidden:['tictactoe'],favorites:['uno']}));
+     await PlayroomData.put('playroom.chat-cache.v1:fixture:friend',JSON.stringify({rows:[],cursor:'12'}));
+     await new Promise((resolve,reject)=>{
+      const tx=PlayroomData.db.transaction('legacy','readwrite');tx.objectStore('legacy').put('old backup','playroom.paused.v1.backup-fixture');
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+     });
+     for(const name of ['playroom.network-host.v1','playroom.network-client-history.v1'])await new Promise((resolve,reject)=>{
+      const request=indexedDB.open(name);request.onupgradeneeded=()=>request.result.createObjectStore('fixture').put('network save','retired');
+      request.onsuccess=()=>{request.result.close();resolve();};request.onerror=()=>reject(request.error);
+     });
+    });
     servedSite=nextSite;revision='';
     await page.evaluate(async()=>{await(await navigator.serviceWorker.ready).update();});
     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-    const nextBuild=JSON.parse(fs.readFileSync(servedSite+'/build-info.json'));
     const sameVersion=JSON.parse(fs.readFileSync(site+'/build-info.json')).app.version===nextBuild.app.version;
-    const save=await page.evaluate(async()=>{const session=new TabletopSession(TabletopCore,'tictactoe',{seed:17,players:[{name:'A'},{name:'B'}]});await PlayroomAppBridge.saveLibrary.activateAsync(session,'shell-upgrade-save');return JSON.stringify(session.export());});
+    const save=await page.evaluate(async retiresLegacy=>{const session=new TabletopSession(TabletopCore,'tictactoe',{seed:17,players:[{name:'A'},{name:'B'}]});if(retiresLegacy){const actor=session.current.turn;session.act(actor,TabletopCore.availableCommands(session.current,actor)[0]);}await PlayroomAppBridge.saveLibrary.activateAsync(session,'shell-upgrade-save');return JSON.stringify(session.export());},retiresLegacy);
     if(sameVersion){
      await reopenAfterWaitingWorker();
      report.checks.push('Same-version packaging update activates after all app windows close');
     }else{await openUpdates(page);await activateUpdateThroughUi(page);}
+    if(resetEpoch)await page.waitForFunction(epoch=>{const state=JSON.parse(localStorage.getItem('playroom.device-release-reset.v1')||'null');return state?.epoch===epoch&&state.phase==='done';},resetEpoch,{timeout:90000});
     await page.locator('.game-tile').first().waitFor();
     assert.equal(await page.evaluate(()=>PlayroomAppVersion),nextBuild.app.version);
-    assert.equal(await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('shell-upgrade-save').export())),save);
-    retainedSave=save;
-    report.checks.push('Update retains the exact saved game and installed packs');
+    if(resetEpoch){
+     const device=await page.evaluate(async()=>({
+      packs:PlayroomPacks.list().map(({id,version})=>[id,version]),quarantine:PlayroomPacks.quarantined.length,
+      saves:PlayroomAppBridge.saveLibrary.list(),usage:await PlayroomStorageUsage.measure(),
+      identity:localStorage.getItem('playroom.cloud-auth.v1:https://preserved-auth.fixture.invalid'),
+      chat:JSON.parse(PlayroomData.getItem('playroom.chat-cache.v1:fixture:friend'))?.cursor,
+      preferences:localStorage.getItem('playroom.pack-display.v1')
+     }));
+     assert.deepEqual(device.packs.sort(),nextCatalog.map(({id,version})=>[id,version]).sort());
+     assert.deepEqual(device.saves,[]);assert.equal(device.quarantine,0);assert.equal(device.usage.saves,0);assert.equal(device.usage.backups,0);
+     assert.equal(device.identity,'auth-marker');assert.equal(device.chat,'12');assert.equal(device.preferences,null);
+     report.deviceBytes={app:device.usage.app,packs:device.usage.packs,saves:device.usage.saves,backups:device.usage.backups};
+     report.checks.push('Release reset preserves identity and chats, then installs only the verified full current catalog');
+     retainedSave=await page.evaluate(async()=>{
+      const session=new TabletopSession(TabletopCore,'tictactoe',{seed:29,players:[{name:'A'},{name:'B'}]});
+      await PlayroomAppBridge.saveLibrary.activateAsync(session,'shell-upgrade-save');
+      return JSON.stringify(session.export());
+     });
+    }else if(retiresLegacy){
+     const target=nextCatalog.find(pack=>pack.id==='tictactoe');
+     await page.waitForFunction(version=>PlayroomAppBridge.saveLibrary.list().some(row=>row.id==='shell-upgrade-save'&&row.packVersion===version&&!row.missingPack),target.version);
+     const snapshot=await page.evaluate(()=>PlayroomAppBridge.saveLibrary.open('shell-upgrade-save').export());
+     const before=JSON.parse(save);
+     assert.deepEqual(snapshot.states.map(({data,move,turn})=>({data,move,turn})),before.states.map(({data,move,turn})=>({data,move,turn})));
+     retainedSave=JSON.stringify(snapshot);
+     report.checks.push('Compatible legacy journal restores the same move on the isolated pack');
+    }else{
+     assert.equal(await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('shell-upgrade-save').export())),save);
+     retainedSave=save;
+     report.checks.push('Update retains the exact saved game and installed packs');
+    }
     const expectedHash=nextBuild.localShell.sha256;
     await page.waitForFunction(async hash=>{for(const key of await caches.keys()){const r=await(await caches.open(key)).match('./index.html');if(r?.headers.get('X-Playroom-Local-Shell')===hash)return true;}return false;},expectedHash);
     assert.equal((decryptCounts.get(page)||0),1);
     decryptCounts.set(page,0);
     await page.reload();await page.locator('.game-tile').first().waitFor();assert.equal((decryptCounts.get(page)||0),0);
     report.checks.push('Changed build decrypts once, replaces old shell, then launches without decryption');
-    if(replacement){
-     await verifyReplacement(page,ctx.request,url,replacement);
-     report.checks.push('Replacement inherits favorites and the old match and pack bytes remain available');
+    if(replacement&&!resetEpoch){
+     await verifyReplacement(page,ctx.request,url,replacement,retiresLegacy);
+     report.checks.push(retiresLegacy?'Replacement inherits favorites, keeps old pack bytes and blocks incompatible saves':'Replacement inherits favorites and the old match and pack bytes remain available');
     }
    }
   }
