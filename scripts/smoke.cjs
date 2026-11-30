@@ -26,12 +26,17 @@ async function ready(page){
  try{
   const engine=process.env.SMOKE_ENGINE||'chromium';
   browser=await engines[engine].launch(engine==='chromium'&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{});
-  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const android=process.env.SMOKE_ANDROID_WRAPPER==='1';
+  const twa=process.env.SMOKE_TWA==='1';
+  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',
+   ...(android?{userAgent:'Mozilla/5.0 (Linux; Android 15) PlayRoomHODAndroid/0.1.1'}:{})});
+  if(android)await context.addInitScript(()=>Object.defineProperty(window,'PushManager',{value:undefined}));
+  if(twa)await context.addInitScript(()=>Object.defineProperty(document,'referrer',{value:'android-app://io.github.graphgiraffe.playroom.hod'}));
   await context.addInitScript(()=>{if(!localStorage.getItem('playroom.player-profile.v1'))localStorage.setItem('playroom.player-profile.v1',JSON.stringify({version:1,id:'pages-smoke',name:'Тест',createdAt:1,updatedAt:1}));});
   let page=await context.newPage();
   const url='http://127.0.0.1:'+server.address().port+mount;
   await page.goto(url);
-  if(previous){
+  if(previous&&process.env.OLD_PASSWORD){
    await page.locator('#staticrypt-password').fill(process.env.OLD_PASSWORD);
    await page.locator('input[type=submit]').click();
   }
@@ -64,6 +69,20 @@ async function ready(page){
    assert.equal(await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('device-smoke-save').export())),save);
   }
   assert.equal(await page.locator('#staticrypt-password').count(),0);
+  if(android){
+   const device=await page.evaluate(()=>({state:PlayroomPWA.installState(),push:PlayroomPushUI.markup()}));
+   assert.equal(device.state.mode,'installed');
+   assert.equal(device.state.standalone,true);
+   assert.match(device.push,/open-in-browser=1/);
+   assert.doesNotMatch(device.push,/data-install-open|data-push-toggle/);
+   assert.equal(await page.locator('[data-install-open]:visible').count(),0);
+  }
+  if(twa){
+   const device=await page.evaluate(()=>({state:PlayroomPWA.installState(),push:PlayroomPushUI.markup()}));
+   assert.equal(device.state.mode,'installed');
+   assert.match(device.push,/data-push-toggle/);
+   assert.doesNotMatch(device.push,/open-in-browser=1/);
+  }
   assert.equal(await page.evaluate(()=>PlayroomAppVersion),meta.app.version);
   const ids=meta.packs.packs.map(p=>p.id).sort();
   assert.deepEqual(await page.locator('.game-tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.game).sort()),ids);
@@ -105,8 +124,10 @@ async function ready(page){
    account:localStorage.getItem('playroom.account-profile.v1:smoke'),chat:PlayroomData.getItem('playroom.chat-cache.v1:smoke'),
    preferences:localStorage.getItem('playroom.pack-display.v1'),sibling:localStorage.getItem('sibling-marker'),hasSiblingCache:await caches.has('sibling-cache')
   })),{ids,account:'account',chat:'chat',preferences:null,sibling:'retain',hasSiblingCache:true});
+  const appBytes=await page.evaluate(async()=>(await PlayroomStorageUsage.measure()).app);
+  if(process.env.SMOKE_CHECK_COMPACT)assert(appBytes<2300000,`Offline app cache uses ${appBytes} bytes`);
   offline=true;await page.reload();await ready(page);
   assert.deepEqual(await page.locator('.game-tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.game).sort()),ids);
-  console.log(JSON.stringify({version:meta.app.version,engine,migrated:!!previous,packs:ids.length,publicShell:true,reset:true,offline:true}));
+  console.log(JSON.stringify({version:meta.app.version,engine,migrated:!!previous,packs:ids.length,publicShell:true,reset:true,offline:true,appBytes}));
  }finally{await browser?.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
