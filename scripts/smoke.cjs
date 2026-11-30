@@ -31,7 +31,7 @@ async function ready(page){
   let page=await context.newPage();
   const url='http://127.0.0.1:'+server.address().port+mount;
   await page.goto(url);
-  if(previous){
+  if(previous&&process.env.OLD_PASSWORD){
    await page.locator('#staticrypt-password').fill(process.env.OLD_PASSWORD);
    await page.locator('input[type=submit]').click();
   }
@@ -105,8 +105,10 @@ async function ready(page){
    account:localStorage.getItem('playroom.account-profile.v1:smoke'),chat:PlayroomData.getItem('playroom.chat-cache.v1:smoke'),
    preferences:localStorage.getItem('playroom.pack-display.v1'),sibling:localStorage.getItem('sibling-marker'),hasSiblingCache:await caches.has('sibling-cache')
   })),{ids,account:'account',chat:'chat',preferences:null,sibling:'retain',hasSiblingCache:true});
+  const appBytes=await page.evaluate(async()=>(await PlayroomStorageUsage.measure()).app);
+  if(process.env.SMOKE_CHECK_COMPACT)assert(appBytes<2300000,`Offline app cache uses ${appBytes} bytes`);
   offline=true;await page.reload();await ready(page);
   assert.deepEqual(await page.locator('.game-tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.game).sort()),ids);
-  console.log(JSON.stringify({version:meta.app.version,engine,migrated:!!previous,packs:ids.length,publicShell:true,reset:true,offline:true}));
+  console.log(JSON.stringify({version:meta.app.version,engine,migrated:!!previous,packs:ids.length,publicShell:true,reset:true,offline:true,appBytes}));
  }finally{await browser?.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

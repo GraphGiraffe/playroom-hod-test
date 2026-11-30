@@ -56,9 +56,11 @@ if not core:
     raise ValueError('Missing PWA inventory')
 paths = [url for url in json.loads(core[1]) if url != './']
 hashes = {url: hashlib.sha256((site / url[2:]).read_bytes()).hexdigest() for url in paths}
-identity = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]
+# Worker-only changes can alter the cache representation without changing URLs.
+identity = hashlib.sha256((json.dumps(hashes, sort_keys=True) + worker).encode()).hexdigest()[:16]
 scope_prefix = "'playroom-pages-'+new URL('./',self.location.href).pathname+'-'"
 worker = re.sub(r"const CACHE='[^']+';", f"const CACHE={scope_prefix}+'{identity}';", worker, count=1)
+worker = worker.replace("'use strict';", "'use strict';\nconst PREPARE_SHELL_ON_ACTIVATE=true;", 1)
 worker = re.sub(r'const INTEGRITY=\{.*?\};', lambda _: 'const INTEGRITY=' + json.dumps(hashes) + ';', worker, count=1)
 worker = re.sub(r'const ASSET_SIZES=\{.*?\};', lambda _: 'const ASSET_SIZES=' + json.dumps(
     {url: (site / url[2:]).stat().st_size for url in paths}
