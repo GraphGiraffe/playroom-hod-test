@@ -43,6 +43,9 @@ reset_epoch = meta.get('resetDeviceEpoch')
 if reset_epoch is not None and not re.fullmatch(r'\d+\.\d+\.\d+', reset_epoch):
     raise ValueError('Invalid reset epoch')
 android_apk = meta.get('androidApk')
+downloader_code = meta.get('androidDownloaderCode')
+if downloader_code is not None and (not android_apk or not re.fullmatch(r'\d+', downloader_code)):
+    raise ValueError('Invalid Android Downloader code')
 apk_path = None
 if android_apk is not None:
     apk_path = android_apk['path']
@@ -61,7 +64,8 @@ if android_apk is not None:
     }, ensure_ascii=False), encoding='utf-8')
 deployment = (
     '<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,'
-    f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)},androidApk:{json.dumps(apk_path)}}};</script>'
+    f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)},'
+    f'androidApk:{json.dumps(apk_path)},androidDownloaderCode:{json.dumps(downloader_code)}}};</script>'
 )
 document = document.replace('<head>', '<head>' + deployment, 1)
 (site / 'index.html').write_text(document, encoding='utf-8')
