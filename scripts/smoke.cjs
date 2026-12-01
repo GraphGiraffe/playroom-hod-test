@@ -43,8 +43,11 @@ async function ready(page){
   await ready(page);
   await page.locator('.packs-empty-hub [data-command=packs]').click();
   await page.locator('[data-pack-install-all]').click();
-  await page.locator('[data-pack-install-all]').filter({hasText:'Все игры установлены'}).waitFor({timeout:90000});
-  await page.locator('.pack-manager-modal .modal-head [data-command=close-modal]').click();
+  const launchMeta=previous?JSON.parse(fs.readFileSync(path.join(previous,'build-info.json'))):meta;
+  await page.waitForFunction(count=>PlayroomPacks.list().filter(pack=>pack.active).length===count,
+    launchMeta.packs.packs.length,{timeout:90000});
+  const legacyManager=page.locator('.pack-manager-modal:visible');
+  if(await legacyManager.count())await legacyManager.locator('.modal-head [data-command=close-modal]').click();
   const save=await page.evaluate(async()=>{
    const game=new TabletopSession(TabletopCore,'tictactoe',{seed:17,players:[{name:'A'},{name:'B'}]});
    await PlayroomAppBridge.saveLibrary.activateAsync(game,'device-smoke-save');
