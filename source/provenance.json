@@ -1,19 +1,18 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "3ce72a6de65dea8e6d7bbfac796e8e3e980a342dbf09d0ae7d7bb281e5ec85d6",
-  "sourceCommit": "45ffcac23b53278361b058ddc2a7607bb203ea6b",
+  "sha256": "e3d5fc8622d750c59c13118c965ad0d79ba7810259c5dafcaf56f5f59a27b584",
+  "sourceCommit": "cab29d24048220e47bb980d0c0b4d3bfc6da1127",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.6.apk",
-    "sha256": "f4203be9fbb88095865255dc601262325fc48b1a36f659bd3ff2baaacdfdfaf6",
+    "path": "downloads/HOD-Android-0.2.7.apk",
+    "sha256": "1500dd0fd5fdc5b17ccea0e6bf850c697598b5db247f78e0b32d9c05c469b869",
     "changes": [
-      "При первом запуске после обновления APK ХОД запрашивает загрузку страницы с новой версией в Chrome.",
-      "На телефоне доступен ярлык «Обновить ХОД» для запуска установщика."
+      "В меню значка ХОД появился пункт «О ХОД» с авторством, версией APK и ссылками на сайт и репозиторий паков."
     ]
   },
   "androidDownloaderCode": "5911142"
