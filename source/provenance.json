@@ -1,11 +1,21 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "b55919858b883ac0a94d5219b6d4ea2f30166a81c2dc5c291d9d3b6121c245fa",
-  "sourceCommit": "52ecbef931e6f1517d0c2a3aee5dffc82ac87e37",
+  "sha256": "451d8c4b0ffbbba590cf34ecf948427b9016d042031e37ef4fa42bfcf9259e50",
+  "sourceCommit": "49b5f9649b9362f2cfc890aeec56a219a40e4250",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
-  "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559"
+  "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
+  "androidApk": {
+    "path": "downloads/HOD-Android-0.2.0.apk",
+    "sha256": "06c8aa2859c9914fd3185e67c2dd60795d42ef68483b1e84a06fe77f52f510f6",
+    "changes": [
+      "Навигация пультом в меню и играх на Android TV.",
+      "Проверка обновлений APK и установка новой версии с устройства.",
+      "Чёрная заставка с увеличенным значком ХОД.",
+      "Обновлены вход в комнату, галерея и обучение Калякодила."
+    ]
+  }
 }

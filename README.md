@@ -4,6 +4,7 @@
 
 - `source/app.zip` содержит готовый PWA-комплект без встроенных игр. Его SHA256 и исходный коммит указаны в `source/provenance.json`.
 - `python3 scripts/build.py` проверяет комплект, готовит статический сайт и привязывает кеш Service Worker к файлам этой сборки.
+- На приветственном экране и в панели установки можно скачать [подписанный APK для Android и Android TV](https://graphgiraffe.github.io/playroom-hod-test/downloads/HOD-Android-0.2.0.apk). Его SHA256 указан в `source/provenance.json`.
 - Игры устанавливаются из отдельно опубликованного каталога и доступны офлайн после установки.
 - Лицензии игр и уведомления публикуются [рядом с каталогом](public/api/packs/LICENSING.md).
 
