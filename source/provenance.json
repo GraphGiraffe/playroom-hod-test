@@ -1,11 +1,11 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "f9d7d2ce26b3303295ebf2a66df7b3a81cf04dada0388f0999b629049161605a",
-  "sourceCommit": "27ddb409a09b24a2c9b7050f5033507e77dc6ef5",
-  "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
-  "collection": "0.10.0",
-  "catalogFile": "catalog-022",
+  "sha256": "93a24bb8a6b510a3590329111e7019bda6e846f315acd99a288a3500be7847a8",
+  "sourceCommit": "3819c97740e1bafbb71aa36cb464810a20cbc188",
+  "packsCommit": "419493e9cfac4ab01f882cf522b606502ebafd26",
+  "collection": "0.10.1",
+  "catalogFile": "catalog-022-word-pool",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
