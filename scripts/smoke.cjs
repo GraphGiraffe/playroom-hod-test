@@ -27,9 +27,10 @@ async function ready(page){
   const engine=process.env.SMOKE_ENGINE||'chromium';
   browser=await engines[engine].launch(engine==='chromium'&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{});
   const android=process.env.SMOKE_ANDROID_WRAPPER==='1';
+  const apkVersion=meta.app.androidApk?.path.match(/HOD-Android-(.+)\.apk$/)?.[1]||'0.1.0';
   const twa=process.env.SMOKE_TWA==='1';
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',
-   ...(android?{userAgent:'Mozilla/5.0 (Linux; Android 15) PlayRoomHODAndroid/0.1.1'}:{})});
+   ...(android?{userAgent:'Mozilla/5.0 (Linux; Android 15) PlayRoomHODAndroid/'+apkVersion}:{})});
   if(android)await context.addInitScript(()=>Object.defineProperty(window,'PushManager',{value:undefined}));
   if(twa)await context.addInitScript(()=>Object.defineProperty(document,'referrer',{value:'android-app://io.github.graphgiraffe.playroom.hod'}));
   await context.addInitScript(()=>{if(!localStorage.getItem('playroom.player-profile.v1'))localStorage.setItem('playroom.player-profile.v1',JSON.stringify({version:1,id:'pages-smoke',name:'Тест',createdAt:1,updatedAt:1}));});
@@ -71,12 +72,21 @@ async function ready(page){
    page=await context.newPage();await page.goto(url);await ready(page);
    assert.equal(await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('device-smoke-save').export())),save);
   }
+  if(previous){
+   // A coordinated catalog change may still be installing after worker activation.
+   // Wait for the installed revisions before interacting with a panel that a reload closes.
+   await page.waitForFunction(packs=>packs.every(({id,version})=>
+    globalThis.PlayroomPacks?.list().some(pack=>pack.active&&pack.id===id&&pack.version===version)
+   )&&!localStorage.getItem('playroom.update-all.v1')&&!globalThis.PlayroomUnifiedUpdateBusy,
+    meta.packs.packs,{timeout:90000});
+  }
   assert.equal(await page.locator('#staticrypt-password').count(),0);
   if(android){
    const device=await page.evaluate(()=>({state:PlayroomPWA.installState(),push:PlayroomPushUI.markup()}));
    assert.equal(device.state.mode,'installed');
    assert.equal(device.state.standalone,true);
-   assert.match(device.push,/open-in-browser=1/);
+   assert.match(device.push,/Недоступно/);
+   assert.doesNotMatch(device.push,/Открыть в браузере|open-in-browser=1/);
    assert.doesNotMatch(device.push,/data-install-open|data-push-toggle/);
    assert.equal(await page.locator('[data-install-open]:visible').count(),0);
   }
