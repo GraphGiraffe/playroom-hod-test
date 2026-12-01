@@ -1,18 +1,19 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "dd70a745d3acb16e3a1bf2138ca1215da6ebb25927200704947b9c4e6137c4bb",
-  "sourceCommit": "24ace53eba1a287613d87a923caf4b9e113c20d2",
+  "sha256": "b0cc2bbdedbee2cb076011ad3ef82441ef7e2f29a14b39d815377924f1de5a81",
+  "sourceCommit": "c571ade73c450ce20bd02248c229b826952a231c",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.4.apk",
-    "sha256": "0f36c950704b9a8b56219521e855c64107bb4366b9bfeb1484318ff9c34605fb",
+    "path": "downloads/HOD-Android-0.2.5.apk",
+    "sha256": "a1de00071ec1a3be817e405c9e904f9c57e654cc1db442d49788a20cca937192",
     "changes": [
-      "Обновление для проверки установки из ХОД на телефоне. После установки нажмите «Открыть» в окне Android."
+      "На телефоне появился ярлык «Обновить ХОД».",
+      "После установки можно открыть ХОД из уведомления Android, если уведомления разрешены."
     ]
   },
   "androidDownloaderCode": "5911142"
