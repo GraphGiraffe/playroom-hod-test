@@ -9,11 +9,11 @@
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.5.apk",
-    "sha256": "a1de00071ec1a3be817e405c9e904f9c57e654cc1db442d49788a20cca937192",
+    "path": "downloads/HOD-Android-0.2.6.apk",
+    "sha256": "f4203be9fbb88095865255dc601262325fc48b1a36f659bd3ff2baaacdfdfaf6",
     "changes": [
-      "На телефоне появился ярлык «Обновить ХОД».",
-      "После установки можно открыть ХОД из уведомления Android, если уведомления разрешены."
+      "При первом запуске после обновления APK ХОД запрашивает загрузку страницы с новой версией в Chrome.",
+      "На телефоне доступен ярлык «Обновить ХОД» для запуска установщика."
     ]
   },
   "androidDownloaderCode": "5911142"
