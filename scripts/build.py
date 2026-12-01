@@ -42,9 +42,24 @@ if not re.fullmatch(r'catalog(?:-[a-z0-9]+)*', catalog_name):
 reset_epoch = meta.get('resetDeviceEpoch')
 if reset_epoch is not None and not re.fullmatch(r'\d+\.\d+\.\d+', reset_epoch):
     raise ValueError('Invalid reset epoch')
+android_apk = meta.get('androidApk')
+apk_path = None
+if android_apk is not None:
+    apk_path = android_apk['path']
+    if not re.fullmatch(r'downloads/HOD-Android-\d+\.\d+\.\d+\.apk', apk_path):
+        raise ValueError('Invalid Android APK path')
+    if hashlib.sha256((site / apk_path).read_bytes()).hexdigest() != android_apk['sha256']:
+        raise ValueError('Android APK integrity mismatch')
+    version = PurePosixPath(apk_path).stem.removeprefix('HOD-Android-')
+    changes = android_apk['changes']
+    if not isinstance(changes, list) or not all(isinstance(item, str) for item in changes):
+        raise ValueError('Invalid Android APK changelog')
+    (site / 'downloads/android-release.json').write_text(json.dumps({
+        'version': version, 'path': apk_path, 'sha256': android_apk['sha256'], 'changes': changes
+    }, ensure_ascii=False), encoding='utf-8')
 deployment = (
     '<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,'
-    f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)}}};</script>'
+    f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)},androidApk:{json.dumps(apk_path)}}};</script>'
 )
 document = document.replace('<head>', '<head>' + deployment, 1)
 (site / 'index.html').write_text(document, encoding='utf-8')
