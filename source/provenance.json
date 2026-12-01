@@ -1,21 +1,20 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "451d8c4b0ffbbba590cf34ecf948427b9016d042031e37ef4fa42bfcf9259e50",
-  "sourceCommit": "49b5f9649b9362f2cfc890aeec56a219a40e4250",
+  "sha256": "efa5d22a159f1b873a5784dc0e06755616db6c90caac72f6cd4da1d1a5523b1d",
+  "sourceCommit": "c73060e8f3ac1550cfbea5ade66bd92d97398357",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.0.apk",
-    "sha256": "06c8aa2859c9914fd3185e67c2dd60795d42ef68483b1e84a06fe77f52f510f6",
+    "path": "downloads/HOD-Android-0.2.1.apk",
+    "sha256": "70c5a56716ca493683be64c5e47716e652b0f7512f7d4738c27f2a2f73dd65bb",
     "changes": [
-      "Навигация пультом в меню и играх на Android TV.",
-      "Проверка обновлений APK и установка новой версии с устройства.",
-      "Чёрная заставка с увеличенным значком ХОД.",
-      "Обновлены вход в комнату, галерея и обучение Калякодила."
+      "Ссылки на APK открываются для скачивания.",
+      "При сбое запуска браузера ХОД автоматически открывается в WebView."
     ]
-  }
+  },
+  "androidDownloaderCode": "5911142"
 }
