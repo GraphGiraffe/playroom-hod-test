@@ -50,6 +50,8 @@ if android_apk is not None:
         raise ValueError('Invalid Android APK path')
     if hashlib.sha256((site / apk_path).read_bytes()).hexdigest() != android_apk['sha256']:
         raise ValueError('Android APK integrity mismatch')
+    # Downloader codes point here across APK releases.
+    shutil.copyfile(site / apk_path, site / 'downloads/HOD-Android.apk')
     version = PurePosixPath(apk_path).stem.removeprefix('HOD-Android-')
     changes = android_apk['changes']
     if not isinstance(changes, list) or not all(isinstance(item, str) for item in changes):
