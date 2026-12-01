@@ -65,7 +65,8 @@ if android_apk is not None:
 deployment = (
     '<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,'
     f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)},'
-    f'androidApk:{json.dumps(apk_path)},androidDownloaderCode:{json.dumps(downloader_code)}}};</script>'
+    f'androidApk:{json.dumps("downloads/HOD-Android.apk" if apk_path else None)},'
+    f'androidDownloaderCode:{json.dumps(downloader_code)}}};</script>'
 )
 document = document.replace('<head>', '<head>' + deployment, 1)
 (site / 'index.html').write_text(document, encoding='utf-8')
@@ -109,7 +110,7 @@ for listed in (site / 'api/packs').glob('catalog*'):
 if any((site / 'api/packs/files' / ident).exists() for ident in withdrawn):
     raise ValueError('Withdrawn pack archive found in published files')
 (site / 'build-info.json').write_text(json.dumps({
-    'app': meta, 'shell': identity, 'packs': catalog,
+    'app': {**meta, 'collection': catalog['collection']}, 'shell': identity, 'packs': catalog,
     'localShell': {'sha256': hashes['./index.html'], 'bytes': (site / 'index.html').stat().st_size}
 }, ensure_ascii=False))
 print('Public PWA ready:', meta['version'], identity)
