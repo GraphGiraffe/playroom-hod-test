@@ -1,19 +1,20 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "efa5d22a159f1b873a5784dc0e06755616db6c90caac72f6cd4da1d1a5523b1d",
-  "sourceCommit": "c73060e8f3ac1550cfbea5ade66bd92d97398357",
+  "sha256": "9972d18a2ed65fcb1db2ed75b75ad4c7b4ecfe559e001aad58292c42d47c930b",
+  "sourceCommit": "395f9e5b41f4aa87473ffd26bc396e3e931dbc40",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.1.apk",
-    "sha256": "70c5a56716ca493683be64c5e47716e652b0f7512f7d4738c27f2a2f73dd65bb",
+    "path": "downloads/HOD-Android-0.2.2.apk",
+    "sha256": "0bea32f078c1aa1eeb5d5f0542c66670022e564be8069e865c475b27e7ca8daa",
     "changes": [
-      "Ссылки на APK открываются для скачивания.",
-      "При сбое запуска браузера ХОД автоматически открывается в WebView."
+      "При запуске на телевизоре выделяется кнопка «В комнату».",
+      "Уточнены переходы стрелками между фильтром, верхними кнопками и меню разделов.",
+      "Узкие карточки списка выровнены, а контур фокуса помещается целиком."
     ]
   },
   "androidDownloaderCode": "5911142"
