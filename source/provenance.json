@@ -1,18 +1,18 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "a261620af243c9cc6290db045ce70dc01f50215728d3d2bc9f274ecbdb43199e",
-  "sourceCommit": "32982bb79e29a20a215a3ff2a6f6838853b2a898",
+  "sha256": "dd70a745d3acb16e3a1bf2138ca1215da6ebb25927200704947b9c4e6137c4bb",
+  "sourceCommit": "24ace53eba1a287613d87a923caf4b9e113c20d2",
   "packsCommit": "029f78d582368fa803876558cf6964c1b2b69f7c",
   "collection": "0.10.0",
   "catalogFile": "catalog-022",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.3.apk",
-    "sha256": "cac28afa6e01a4fec2e6a9c6000fe1e7f30c1afa2ad7120b913afde59c568b3f",
+    "path": "downloads/HOD-Android-0.2.4.apk",
+    "sha256": "0f36c950704b9a8b56219521e855c64107bb4366b9bfeb1484318ff9c34605fb",
     "changes": [
-      "На телефоне обновление APK открывает системный установщик из ХОД."
+      "Обновление для проверки установки из ХОД на телефоне. После установки нажмите «Открыть» в окне Android."
     ]
   },
   "androidDownloaderCode": "5911142"
