@@ -76,6 +76,9 @@ worker = worker_file.read_text()
 core = re.search(r'const CORE=(\[.*?\]);', worker, re.S)
 if not core:
     raise ValueError('Missing PWA inventory')
+# A worker handles hundreds of subresource requests on a warm launch. Resolve
+# the scope-relative inventory once per worker lifetime.
+worker = worker[:core.end()] + "\nconst shellUrls=new Set(CORE.map(path=>new URL(path,self.location.href).href));" + worker[core.end():]
 paths = [url for url in json.loads(core[1]) if url != './']
 hashes = {url: hashlib.sha256((site / url[2:]).read_bytes()).hexdigest() for url in paths}
 # Worker-only changes can alter the cache representation without changing URLs.
@@ -93,7 +96,7 @@ worker = worker.replace("url.pathname.startsWith('/api/packs/')",
 worker = worker.replace('fetch(event.request)', "fetch(event.request,{cache:'no-store'})")
 worker = worker.replace(
     "  if(event.request.mode==='navigate'){",
-    "  if(event.request.mode!=='navigate'&&!CORE.some(p=>new URL(p,self.location.href).href===url.href))return;\n"
+    "  if(event.request.mode!=='navigate'&&!shellUrls.has(url.href))return;\n"
     "  if(event.request.mode==='navigate'){"
 )
 worker_file.write_text(worker)
