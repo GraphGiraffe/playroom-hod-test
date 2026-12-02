@@ -1,8 +1,8 @@
 {
   "version": "0.22.0",
   "artifact": "app.zip",
-  "sha256": "fc37b2023c10c9a4f774ac6810a6fec130e52eb201fcb516193caaff092e03a6",
-  "sourceCommit": "272e86120bf669f207347b61fa4497b2c02a7ccb",
+  "sha256": "c2cb75e70fdb99fb6e1a9fc0a8237bf1895d97b50a2b95efc20c992a3f877c25",
+  "sourceCommit": "50b34ce0c67df22cb31879b2f3aeb35cd74a6e42",
   "packsCommit": "419493e9cfac4ab01f882cf522b606502ebafd26",
   "collection": "0.10.1",
   "catalogFile": "catalog-022-word-pool",
