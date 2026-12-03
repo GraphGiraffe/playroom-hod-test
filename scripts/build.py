@@ -1,4 +1,5 @@
 """Build the public, catalog-only PlayRoom PWA for its GitHub Pages scope."""
+import base64
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -100,7 +101,33 @@ worker = worker.replace(
     "  if(event.request.mode==='navigate'){"
 )
 worker_file.write_text(worker)
-catalog = json.loads((site / 'api/packs' / catalog_name).read_text())
+catalog_path = site / 'api/packs' / catalog_name
+catalog = json.loads(catalog_path.read_text())
+
+# Serve the canonical cover independently of the install archive. The
+# immutable pack digest also versions the image URL.
+def publish_cover(row, archive_file):
+    bundle = json.loads(archive_file.read_bytes())
+    sdk = bundle.get('sdk') or json.loads(bundle.get('files', {}).get('sdk/source.json', '{}'))
+    formats = {'image/webp': ('webp',), 'image/png': ('png',), 'image/jpeg': ('jpg', 'jpeg')}
+    for asset in sdk.get('assets', []):
+        if asset.get('file') == 'assets/cover.svg' and asset.get('mime') == 'image/svg+xml':
+            data = asset['data'].encode() if asset.get('encoding') == 'utf8' else base64.b64decode(asset['data'], validate=True)
+            if len(data) <= 12288:
+                row['coverSvg'] = base64.b64encode(data).decode('ascii')
+                break
+        extensions = formats.get(asset.get('mime'), ())
+        if asset.get('encoding', 'base64') != 'base64' or asset.get('file') not in {
+            f'assets/cover.{ext}' for ext in extensions
+        }:
+            continue
+        ext = extensions[0]
+        target = site / 'api/packs/covers' / row['id'] / row['version'] / f"{row['sha256']}.{ext}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(base64.b64decode(asset['data'], validate=True))
+        row['coverFormat'] = ext
+        break
+
 withdrawn = set(json.loads((root / 'pack-withdrawals.json').read_text()))
 for listed in (site / 'api/packs').glob('catalog*'):
     for row in json.loads(listed.read_text())['packs']:
@@ -112,6 +139,10 @@ for listed in (site / 'api/packs').glob('catalog*'):
             raise ValueError(f'Invalid pack archive in {listed.name}: {ident}')
 if any((site / 'api/packs/files' / ident).exists() for ident in withdrawn):
     raise ValueError('Withdrawn pack archive found in published files')
+for row in catalog['packs']:
+    publish_cover(row, site / row['url'][1:])
+catalog_path.write_text(json.dumps(catalog, ensure_ascii=False))
+
 (site / 'build-info.json').write_text(json.dumps({
     'app': {**meta, 'collection': catalog['collection']}, 'shell': identity, 'packs': catalog,
     'localShell': {'sha256': hashes['./index.html'], 'bytes': (site / 'index.html').stat().st_size}
