@@ -70,7 +70,7 @@ async function ready(page){
    await observer.evaluate(()=>window.activated);
    await observer.close();
    page=await context.newPage();await page.goto(url);await ready(page);
-   assert.equal(await page.evaluate(()=>JSON.stringify(PlayroomAppBridge.saveLibrary.open('device-smoke-save').export())),save);
+   assert.equal(await page.evaluate(async()=>{const library=PlayroomAppBridge.saveLibrary;await library.load('device-smoke-save');return JSON.stringify(library.open('device-smoke-save').export());}),save);
   }
   if(previous){
    // A coordinated catalog change may still be installing after worker activation.
