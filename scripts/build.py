@@ -137,6 +137,9 @@ for listed in (site / 'api/packs').glob('catalog*'):
         expected = f'/api/packs/files/{ident}/{version}/{checksum}.playroom-pack.json'
         if row['url'] != expected or hashlib.sha256((site / expected[1:]).read_bytes()).hexdigest() != checksum:
             raise ValueError(f'Invalid pack archive in {listed.name}: {ident}')
+        if listed != catalog_path and row.get('coverFormat'):
+            # Older shells still request the cover URL advertised by their catalog.
+            publish_cover(row, site / expected[1:])
 if any((site / 'api/packs/files' / ident).exists() for ident in withdrawn):
     raise ValueError('Withdrawn pack archive found in published files')
 for row in catalog['packs']:

@@ -35,6 +35,7 @@ These notices describe this source revision. Existing release tags and published
 - `checkers` — Default collection licenses.
 - `dice-poker` — Default collection licenses.
 - `domino` — Default collection licenses.
+- `doodling` — Default collection licenses.
 - `durak` — Default collection licenses.
 - `fleet-grid` — Default collection licenses.
 - `gofish` — Default collection licenses.
