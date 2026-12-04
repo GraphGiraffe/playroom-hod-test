@@ -75,10 +75,24 @@ async function ready(page){
   if(previous){
    // A coordinated catalog change may still be installing after worker activation.
    // Wait for the installed revisions before interacting with a panel that a reload closes.
+   const oldIds=new Set(launchMeta.packs.packs.map(pack=>pack.id));
+   const updates=meta.packs.packs.filter(pack=>oldIds.has(pack.id));
    await page.waitForFunction(packs=>packs.every(({id,version})=>
     globalThis.PlayroomPacks?.list().some(pack=>pack.active&&pack.id===id&&pack.version===version)
    )&&!localStorage.getItem('playroom.update-all.v1')&&!globalThis.PlayroomUnifiedUpdateBusy,
-    meta.packs.packs,{timeout:90000});
+    updates,{timeout:90000});
+   const missing=await page.evaluate(packs=>packs.filter(pack=>!PlayroomPacks.list().some(item=>item.active&&item.id===pack.id)).map(pack=>pack.id),meta.packs.packs);
+   if(missing.length){
+    assert(missing.every(id=>!oldIds.has(id)));
+    await page.locator('[data-hub-page=profile]').click();
+    await page.locator('#hub-profile-page [data-command=packs]').click();
+    const panel=page.locator('.pack-manager-modal:visible');
+    await panel.locator('[data-pack-tab=available]').click();
+    await panel.locator('[data-pack-install-all]').click();
+    await page.waitForFunction(packs=>packs.every(({id,version})=>PlayroomPacks.list().some(p=>p.active&&p.id===id&&p.version===version)),meta.packs.packs,{timeout:90000});
+    if(await panel.count())await panel.locator('.modal-head [data-command=close-modal]').click();
+    await page.locator('[data-hub-page=games]').click();
+   }
   }
   assert.equal(await page.locator('#staticrypt-password').count(),0);
   if(android){
