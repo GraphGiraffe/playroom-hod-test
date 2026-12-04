@@ -1,11 +1,11 @@
 {
   "version": "0.22.2",
   "artifact": "app.zip",
-  "sha256": "7bd0252ad18361f1014d72aa985c4c91f103d50e20de336bd6061a321c2b1c84",
-  "sourceCommit": "13d25094acfc663666ebb4138276cbba43796651",
-  "packsCommit": "4a8efd456c5f30a6d0f969bcefa281f50eeef910",
-  "collection": "0.10.8",
-  "catalogFile": "catalog-0222-doodling",
+  "sha256": "496f4d2523d4b4f343d995601e4e9e9ad4a698ed35dba29e6c61c5502eeeadac",
+  "sourceCommit": "64069b5132952d092c48dd80c45462ddd8be8cdf",
+  "packsCommit": "e9108695bd0b57caa404290ccd2fcbd2dc56b5cc",
+  "collection": "0.10.9",
+  "catalogFile": "catalog-0222-word-pool-v2",
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
   "androidApk": {
