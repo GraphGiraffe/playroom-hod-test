@@ -1,8 +1,8 @@
 {
   "version": "0.22.2",
   "artifact": "app.zip",
-  "sha256": "a5e98e0e34daf12d178b894010f0ac78aaa1e3603ea13a49855ac1a6fa3e5c09",
-  "sourceCommit": "a04340cd65b62e796df6402c3b79346a6fb56f69",
+  "sha256": "7bd0252ad18361f1014d72aa985c4c91f103d50e20de336bd6061a321c2b1c84",
+  "sourceCommit": "13d25094acfc663666ebb4138276cbba43796651",
   "packsCommit": "205cd5ba98203df0d0afa272ebf86f64053aff59",
   "collection": "0.10.7",
   "catalogFile": "catalog-0222-doodling",
