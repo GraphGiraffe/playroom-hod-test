@@ -5,6 +5,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import subprocess
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
@@ -144,6 +145,23 @@ if any((site / 'api/packs/files' / ident).exists() for ident in withdrawn):
     raise ValueError('Withdrawn pack archive found in published files')
 for row in catalog['packs']:
     publish_cover(row, site / row['url'][1:])
+    # InlineQueryResultPhoto requires a public JPEG. Flatten transparent pack art onto the catalog background.
+    folder = site / 'api/packs/covers' / row['id'] / row['version']
+    folder.mkdir(parents=True, exist_ok=True)
+    if row.get('coverFormat'):
+        image = (folder / (row['sha256'] + '.' + row['coverFormat'])).read_bytes()
+        source_format = row['coverFormat']
+    elif row.get('coverSvg'):
+        image = base64.b64decode(row['coverSvg'], validate=True)
+        image = subprocess.run(['inkscape', '--pipe', '--export-type=png', '--export-width=600', '--export-filename=-'],
+                               input=image, stdout=subprocess.PIPE, check=True).stdout
+        source_format = 'png'
+    else:
+        raise ValueError(f"Missing catalog cover for {row['id']}")
+    target = folder / (row['sha256'] + '.telegram.jpg')
+    subprocess.run(['convert', '-background', '#f3f0e7', source_format + ':-', '-resize', '600x360',
+                    '-gravity', 'center', '-extent', '600x360', '-alpha', 'remove', '-alpha', 'off',
+                    '-quality', '88', 'jpeg:' + str(target)], input=image, check=True)
 catalog_path.write_text(json.dumps(catalog, ensure_ascii=False))
 
 (site / 'build-info.json').write_text(json.dumps({
