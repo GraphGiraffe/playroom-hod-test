@@ -1,0 +1,13 @@
+<resources>
+    <color name="phone_canvas">@color/night_canvas</color>
+    <color name="phone_ink">@color/paper</color>
+    <style name="HodPhoneTheme" parent="HodTheme">
+        <item name="android:windowBackground">@color/night_canvas</item>
+        <item name="android:windowSplashScreenBackground">@color/night_canvas</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/twa_splash</item>
+        <item name="android:statusBarColor">@color/phone_canvas</item>
+        <item name="android:navigationBarColor">@color/phone_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
