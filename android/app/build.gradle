@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application' version '8.10.1'
+}
+android {
+    namespace 'io.github.graphgiraffe.playroom.hod'
+    compileSdk 36
+    buildToolsVersion '35.0.1'
+    defaultConfig {
+        applicationId 'io.github.graphgiraffe.playroom.hod'
+        minSdk 26
+        targetSdk 35
+        versionCode 20800
+        versionName '0.2.8'
+        resValue 'string', 'apk_version', versionName
+    }
+    signingConfigs {
+        release {
+            storeType 'PKCS12'
+            storeFile file(System.getenv('HOD_SIGNING_STORE'))
+            storePassword file(System.getenv('HOD_SIGNING_PASSWORD_FILE')).text.trim()
+            keyAlias 'hod'
+            keyPassword storePassword
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

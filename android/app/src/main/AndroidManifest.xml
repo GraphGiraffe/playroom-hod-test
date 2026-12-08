@@ -1,0 +1,62 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    >
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <application android:label="@string/app_name" android:icon="@mipmap/launcher_legacy" android:roundIcon="@mipmap/launcher_legacy"
+        android:banner="@drawable/tv_banner" android:theme="@style/HodTheme"
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:appCategory="game">
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.splash"
+            android:grantUriPermissions="true" android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/twa_splash_paths" />
+        </provider>
+        <activity android:name=".PhoneActivity" android:exported="true"
+            android:theme="@style/HodPhoneTheme">
+            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/start_url" />
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/launcher_shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="graphgiraffe.github.io" android:path="/playroom-hod-test/" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".AboutActivity" android:exported="true"
+            android:theme="@style/HodPhoneTheme" />
+        <activity android:name=".ApkInstallActivity" android:exported="true"
+            android:theme="@style/HodPhoneTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="graphgiraffe.github.io"
+                    android:path="/playroom-hod-test/android-update" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hod-update" android:host="graphgiraffe.github.io"
+                    android:path="/playroom-hod-test/android-update" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".MainActivity" android:exported="true"
+            android:theme="@style/HodPhoneTheme"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

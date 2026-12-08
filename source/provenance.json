@@ -9,10 +9,10 @@
   "resetDeviceEpoch": "0.22.0",
   "utilsCommit": "0a22183460f18ff38cb8008e866f424073812e50",
   "androidApk": {
-    "path": "downloads/HOD-Android-0.2.7.apk",
-    "sha256": "1500dd0fd5fdc5b17ccea0e6bf850c697598b5db247f78e0b32d9c05c469b869",
+    "path": "downloads/HOD-Android-0.2.8.apk",
+    "sha256": "8ffc69797aa5996ee272eef37b09c629aa55af849f4813aa00d250eeae945613",
     "changes": [
-      "В меню значка ХОД появился пункт «О ХОД» с авторством, версией APK и ссылками на сайт и репозиторий паков."
+      "Убраны системные уведомления Android и разрешение на их показ. Оболочка открывает ХОД 0.23 на телефоне и Android TV."
     ]
   },
   "androidDownloaderCode": "5911142",
