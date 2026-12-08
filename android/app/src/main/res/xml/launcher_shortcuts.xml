@@ -1,0 +1,14 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="update-hod" android:enabled="true"
+        android:icon="@mipmap/launcher_legacy" android:shortcutShortLabel="@string/shortcut_update_hod">
+        <intent android:action="io.github.graphgiraffe.playroom.hod.CHECK_APK_UPDATE"
+            android:targetPackage="io.github.graphgiraffe.playroom.hod"
+            android:targetClass="io.github.graphgiraffe.playroom.hod.ApkInstallActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="about-hod" android:enabled="true"
+        android:icon="@mipmap/launcher_legacy" android:shortcutShortLabel="@string/shortcut_about_hod">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.graphgiraffe.playroom.hod"
+            android:targetClass="io.github.graphgiraffe.playroom.hod.AboutActivity" />
+    </shortcut>
+</shortcuts>
