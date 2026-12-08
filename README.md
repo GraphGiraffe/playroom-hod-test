@@ -18,7 +18,7 @@
 
 ## Поставка 0.23.0
 
-Сайт, PWA и Telegram Mini App используют каталог `catalog-0230` с 19 играми коллекции 0.10.14. Бот `@playroom_hod_game` открывает публичный сайт. Эпоха данных устройства — 0.22.0. Версия Android-оболочки указана в `downloads/android-release.json`.
+Сайт, PWA и Telegram Mini App используют каталог `catalog-0230` с 19 играми коллекции 0.10.15. Бот `@playroom_hod_game` открывает публичный сайт. Эпоха данных устройства — 0.22.0. Версия Android-оболочки указана в `downloads/android-release.json`.
 
 ## Поставка 0.22.14
 
