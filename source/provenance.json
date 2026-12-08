@@ -1,13 +1,13 @@
 {
-  "version": "0.22.14",
+  "version": "0.23.0",
   "artifact": "app.zip",
-  "sha256": "114b684c5b5c7ae6e3824ecd06ee95bce2bb2c5e28cc350f4dd189809c1177df",
-  "sourceCommit": "2eba6547d2d5e4b3d9ad7e6777aec36f35600b4b",
-  "packsCommit": "6b128604df1dbd12c6f96782f7344efe05b1591c",
-  "collection": "0.10.13",
-  "catalogFile": "catalog-02212",
+  "sha256": "76ee9f902acf71f850a03a951b7eeb7b9e0d3de7c91dc307756b843e3ee7e1b1",
+  "sourceCommit": "34380505cebd906a351a07190c0560d3db74c3ec",
+  "packsCommit": "7363a8a4270d27cc505dae5caef006e599ed4666",
+  "collection": "0.10.14",
+  "catalogFile": "catalog-0230",
   "resetDeviceEpoch": "0.22.0",
-  "utilsCommit": "08c7006a0736a021894ab1bfbf3a81d516c5f559",
+  "utilsCommit": "0a22183460f18ff38cb8008e866f424073812e50",
   "androidApk": {
     "path": "downloads/HOD-Android-0.2.7.apk",
     "sha256": "1500dd0fd5fdc5b17ccea0e6bf850c697598b5db247f78e0b32d9c05c469b869",
@@ -15,5 +15,6 @@
       "В меню значка ХОД появился пункт «О ХОД» с авторством, версией APK и ссылками на сайт и репозиторий паков."
     ]
   },
-  "androidDownloaderCode": "5911142"
+  "androidDownloaderCode": "5911142",
+  "telegramBotName": "playroom_hod_game"
 }

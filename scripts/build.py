@@ -63,9 +63,13 @@ if android_apk is not None:
     (site / 'downloads/android-release.json').write_text(json.dumps({
         'version': version, 'path': apk_path, 'sha256': android_apk['sha256'], 'changes': changes
     }, ensure_ascii=False), encoding='utf-8')
+bot_name = meta.get('telegramBotName')
+if bot_name is not None and not re.fullmatch(r'[a-zA-Z0-9_]{5,32}', bot_name):
+    raise ValueError('Invalid Telegram bot username')
 deployment = (
     '<script>globalThis.PlayroomDeployment={catalogBasePath:new URL("./api/packs/",location.href).pathname,'
     f'catalogFile:{json.dumps(catalog_name)},resetDeviceEpoch:{json.dumps(reset_epoch)},'
+    f'telegramBotName:{json.dumps(bot_name)},'
     f'androidApk:{json.dumps("downloads/HOD-Android.apk" if apk_path else None)},'
     f'androidDownloaderCode:{json.dumps(downloader_code)}}};</script>'
 )
